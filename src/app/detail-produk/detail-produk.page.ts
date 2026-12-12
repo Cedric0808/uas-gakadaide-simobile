@@ -37,45 +37,49 @@ export class DetailProdukPage implements OnInit {
   ngOnInit() {
     this.route.params.subscribe((params) => {
       this.id = params['id'];
+    });
+  }
 
-      this.loading = true;
-      this.apiError = '';
-      this.detailProduct = null;
+  ionViewWillEnter() {
+    this.loading = true;
+    this.apiError = '';
+    this.detailProduct = null;
 
-      this.product.productDetail(this.id).subscribe({
-        next: (data) => {
-          if (data == null) {
-            this.apiError = 'Produk tidak ditemukan';
+    this.product.productDetail(this.id).subscribe({
+      next: (data) => {
+        if (data == null) {
+          this.apiError = 'Produk tidak ditemukan';
+        } else {
+          data.id = Number(data.id);
+          data.purchasePrice = Number(data.purchasePrice);
+          data.sellingPrice = Number(data.sellingPrice);
+          data.stock = Number(data.stock);
+
+          if (this.product.getProductById(this.id) == null) {
+            this.product.products.push(data);
           } else {
-            data.id = Number(data.id);
-            data.purchasePrice = Number(data.purchasePrice);
-            data.sellingPrice = Number(data.sellingPrice);
-            data.stock = Number(data.stock);
-
-            if (this.product.getProductById(this.id) == null) {
-              this.product.products.push(data);
-            } else {
-              this.product.updateProduct(
-                data.id,
-                data.name,
-                data.category,
-                data.purchasePrice,
-                data.sellingPrice,
-                data.stock,
-                data.image,
-              );
-            }
-            this.detailProduct = this.product.getProductById(this.id);
+            this.product.updateProduct(
+              data.id,
+              data.name,
+              data.category,
+              data.purchasePrice,
+              data.sellingPrice,
+              data.stock,
+              data.image,
+            );
           }
-          this.loading = false;
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.apiError = 'Gagal mengambil detail produk';
-          this.loading = false;
-          this.cdr.markForCheck();
-        },
-      });
+
+          this.detailProduct = this.product.getProductById(this.id);
+        }
+
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.apiError = 'Gagal mengambil detail produk';
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
     });
   }
 

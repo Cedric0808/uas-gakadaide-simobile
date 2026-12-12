@@ -114,4 +114,36 @@ export class Product {
       }
     }
   }
+
+  updateProductAPI(
+    id: number,
+    name: string,
+    category: string,
+    purchasePrice: number,
+    sellingPrice: number,
+    stock: number,
+    image: string,
+  ) {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+
+    const body = new URLSearchParams();
+
+    body.set('id', id.toString());
+    body.set('name', name);
+    body.set('category', category);
+    body.set('purchasePrice', purchasePrice.toString());
+    body.set('sellingPrice', sellingPrice.toString());
+    body.set('stock', stock.toString());
+    body.set('image', image);
+
+    const urlEncodedData = body.toString();
+
+    return this.http.post(
+      'https://ubaya.fun/hybrid/160424023/simobile/update_product.php',
+      urlEncodedData,
+      { headers },
+    );
+  }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../product';
 
@@ -30,6 +30,9 @@ export class EditProdukPage implements OnInit {
 
   //Format Regex
   numberPattern = /^[0-9]+$/;
+
+  loading: boolean = false;
+  apiError: string = '';
 
   checkName() {
     if (this.edit_name == '') {
@@ -107,47 +110,91 @@ export class EditProdukPage implements OnInit {
     return false;
   }
 
-   submitEdit() {
+  submitEdit() {
+    if (this.loading || this.selectedProduct == null) {
+      return;
+    }
+
     this.checkAll();
+    this.apiError = '';
 
     if (this.isFormValid()) {
-      this.product.updateProduct(
-        this.id,
-        this.edit_name,
-        this.edit_category,
+      this.loading = true;
 
-        Number(this.edit_purchasePrice),
-        Number(this.edit_sellingPrice),
-        Number(this.edit_stock),
+      this.product
+        .updateProductAPI(
+          this.id,
+          this.edit_name,
+          this.edit_category,
+          Number(this.edit_purchasePrice),
+          Number(this.edit_sellingPrice),
+          Number(this.edit_stock),
+          this.edit_image,
+        )
+        .subscribe({
+          next: (response: any) => {
+            this.loading = false;
 
-        this.edit_image,
-      );
+            if (response.result === 'success') {
+              alert('Produk berhasil diperbarui');
 
-      this.router.navigate(['/produk']);
+              this.router.navigate(['/produk']);
+            } else {
+              this.apiError = response.message || 'Gagal update data';
+            }
+
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.loading = false;
+            this.apiError = 'Gagal memperbarui produk';
+            this.cdr.markForCheck();
+          },
+        });
     }
   }
 
-  
   constructor(
     private route: ActivatedRoute,
     private product: Product,
     private router: Router,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
     this.route.params.subscribe((params) => {
       this.id = params['id'];
+    });
+  }
 
-      this.selectedProduct = this.product.getProductById(this.id);
+  ionViewWillEnter() {
+    this.loading = true;
+    this.apiError = '';
+    this.selectedProduct = null;
 
-      if (this.selectedProduct != null) {
-        this.edit_name = this.selectedProduct.name;
-        this.edit_category = this.selectedProduct.category;
-        this.edit_purchasePrice = this.selectedProduct.purchasePrice + '';
-        this.edit_sellingPrice = this.selectedProduct.sellingPrice + '';
-        this.edit_stock = this.selectedProduct.stock + '';
-        this.edit_image = this.selectedProduct.image;
-      }
+    this.product.productDetail(this.id).subscribe({
+      next: (data) => {
+        if (data != null) {
+          this.selectedProduct = data;
+
+          this.edit_name = data.name;
+          this.edit_category = data.category;
+          this.edit_purchasePrice = data.purchasePrice + '';
+          this.edit_sellingPrice = data.sellingPrice + '';
+          this.edit_stock = data.stock + '';
+          this.edit_image = data.image;
+        } else {
+          this.apiError = 'Produk tidak ditemukan';
+        }
+
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.apiError = 'Gagal mengambil data produk';
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
     });
   }
 }
