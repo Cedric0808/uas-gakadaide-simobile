@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Product } from './product';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface TransactionItem {
@@ -73,6 +73,31 @@ export class Transaction {
     for (let i in data) {
       this.transactions.push(this.convertTransaction(data[i]));
     }
+  }
+
+  checkout(cartItems: any[], quantityPurchased: number[], total: number) {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+
+    const body = new URLSearchParams();
+
+    body.set('count', cartItems.length.toString());
+    body.set('total', total.toString());
+
+    for (let i = 0; i < cartItems.length; i++) {
+      body.set('id' + i, cartItems[i].id.toString());
+
+      body.set('quantity' + i, quantityPurchased[i].toString());
+    }
+
+    const urlEncodedData = body.toString();
+
+    return this.http.post(
+      'https://ubaya.fun/hybrid/160424023/simobile/checkout.php',
+      urlEncodedData,
+      { headers },
+    );
   }
 
   addTransaction(cartItems: any[], quantityPurchased: number[], total: number) {

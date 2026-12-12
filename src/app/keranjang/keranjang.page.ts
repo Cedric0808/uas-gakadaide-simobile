@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Cart } from '../cart';
 import { Product } from '../product';
 import { Transaction } from '../transaction';
@@ -16,14 +16,18 @@ export class KeranjangPage implements OnInit {
 
   message: string = '';
 
+  loading: boolean = false;
+  apiError: string = '';
+
   constructor(
     private cart: Cart,
     private product: Product,
     private transaction: Transaction,
-  ) { }
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit() {
-    this.refreshData()
+    this.refreshData();
   }
 
   refreshData() {
@@ -36,16 +40,41 @@ export class KeranjangPage implements OnInit {
   }
 
   confirmTransaction() {
+    if (this.loading || this.cartItems.length == 0) {
+      return;
+    }
+
+    this.loading = true;
+    this.apiError = '';
+    this.message = '';
+
     var total: number = this.cart.getTotal();
 
-    this.transaction.addTransaction(this.cartItems, this.quantityPurchased, total);
+    this.transaction
+      .checkout(this.cartItems, this.quantityPurchased, total)
+      .subscribe({
+        next: (response: any) => {
+          this.loading = false;
 
-    this.product.reduceStock(this.cartItems, this.quantityPurchased);
+          if (response.result === 'success') {
+            this.cart.clearCart();
 
-    this.cart.clearCart();
+            this.message = 'Transaksi berhasil dikonfirmasi';
+          } else {
+            this.apiError = response.message || 'Gagal menyimpan transaksi';
+          }
 
-    this.message = 'Transaksi berhasil dikonfirmasi';
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.loading = false;
+
+          this.apiError =
+            'Status transaksi belum dapat dipastikan. ' +
+            'Periksa riwayat transaksi sebelum mencoba kembali.';
+
+          this.cdr.markForCheck();
+        },
+      });
   }
-
-
 }

@@ -1,28 +1,34 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/produk"></ion-back-button>
+      <ion-back-button defaultHref="/tabs/produk" [disabled]="loading">
+      </ion-back-button>
     </ion-buttons>
+
     <ion-title>Keranjang</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-item>
-    <ion-button expand="block" (click)="refreshData()">
-      Refresh
-    </ion-button>
+  <ion-item *ngIf="loading">
+    <ion-spinner slot="start"></ion-spinner>
+    <ion-label>Memproses transaksi...</ion-label>
   </ion-item>
+
+  <ion-item *ngIf="apiError != ''">
+    <ion-label color="danger"> {{ apiError }} </ion-label>
+  </ion-item>
+
   <ion-list>
     <ion-item *ngFor="let item of cartItems, let i = index">
       <ion-label>
         <h2>{{ item.name }}</h2>
-
         <p>Harga: Rp {{ item.sellingPrice }}</p>
         <p>Jumlah: {{ quantityPurchased[i] }}</p>
       </ion-label>
     </ion-item>
   </ion-list>
+
   <ion-item>
     <ion-label>
       <h2>Total Belanja: Rp {{ getTotal() }}</h2>
@@ -30,13 +36,16 @@
   </ion-item>
 
   <ion-item>
-    <ion-button expand="block" [disabled]="cartItems.length == 0" (click)="confirmTransaction()">
+    <ion-button
+      expand="block"
+      [disabled]="cartItems.length == 0 || loading"
+      (click)="confirmTransaction()"
+    >
       Konfirmasi Transaksi
     </ion-button>
   </ion-item>
-  
-  <ion-item *ngIf="message != ''">
-    <ion-label> {{ message }} </ion-label>
-  </ion-item>
 
+  <ion-item *ngIf="message != ''">
+    <ion-label color="success"> {{ message }} </ion-label>
+  </ion-item>
 </ion-content>
