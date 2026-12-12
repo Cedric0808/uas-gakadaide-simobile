@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -71,21 +71,26 @@ export class Product {
     stock: number,
     image: string,
   ) {
-    this.products.push({
-      id: this.products.length + 1,
-
-      name: name,
-
-      category: category,
-
-      purchasePrice: purchasePrice,
-
-      sellingPrice: sellingPrice,
-
-      stock: stock,
-
-      image: image,
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
     });
+
+    const body = new URLSearchParams();
+
+    body.set('name', name);
+    body.set('category', category);
+    body.set('purchasePrice', purchasePrice.toString());
+    body.set('sellingPrice', sellingPrice.toString());
+    body.set('stock', stock.toString());
+    body.set('image', image);
+
+    const urlEncodedData = body.toString();
+
+    return this.http.post(
+      'https://ubaya.fun/hybrid/160424023/simobile/add_product.php',
+      urlEncodedData,
+      { headers },
+    );
   }
 
   updateProduct(

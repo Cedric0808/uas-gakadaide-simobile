@@ -20,7 +20,9 @@ export class ProdukPage implements OnInit {
     private cdr: ChangeDetectorRef,
   ) {}
 
-  ngOnInit() {
+  ngOnInit() {}
+
+  ionViewWillEnter() {
     this.loading = true;
     this.error = '';
 

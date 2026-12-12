@@ -92,10 +92,20 @@
     >
     </ion-input>
   </ion-item>
-  <ion-button expand="block" (click)="submitProduct()">
+
+  <ion-item *ngIf="loading">
+    <ion-spinner slot="start"></ion-spinner>
+    <ion-label>Menyimpan produk...</ion-label>
+  </ion-item>
+
+  <ion-item *ngIf="apiError != ''">
+    <ion-label color="danger">{{ apiError }}</ion-label>
+  </ion-item>
+
+  <ion-button expand="block" (click)="submitProduct()" [disabled]="loading">
     Simpan Produk
   </ion-button>
-  
+
   <ion-buttons slot="end">
     <ion-button routerLink="/tambah-produk">
       <ion-icon name="add" slot="icon-only"> </ion-icon>

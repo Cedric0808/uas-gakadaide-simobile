@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Product } from '../product';
 
 @Component({
@@ -25,6 +25,9 @@ export class TambahProdukPage implements OnInit {
 
   //Number Pattern
   numberPattern = /^[0-9]+$/;
+
+  loading: boolean = false;
+  apiError: string = '';
 
   checkName() {
     if (this.new_name == '') {
@@ -99,22 +102,52 @@ export class TambahProdukPage implements OnInit {
 
   submitProduct() {
     this.checkAll();
-    console.log('checkall')
+    this.apiError = '';
 
-    if (this.isFormValid()) {
-      console.log('valid')
-      this.product.addProduct(
-        this.new_name,
-        this.new_category,
-        Number(this.new_purchasePrice),
-        Number(this.new_sellingPrice),
-        Number(this.new_stock),
-        this.new_image,
-      );
+    if (this.isFormValid() && !this.loading) {
+      this.loading = true;
+
+      this.product
+        .addProduct(
+          this.new_name,
+          this.new_category,
+          Number(this.new_purchasePrice),
+          Number(this.new_sellingPrice),
+          Number(this.new_stock),
+          this.new_image,
+        )
+        .subscribe({
+          next: (response: any) => {
+            this.loading = false;
+
+            if (response.result === 'success') {
+              alert('Produk berhasil disimpan');
+
+              this.new_name = '';
+              this.new_category = '';
+              this.new_purchasePrice = '';
+              this.new_sellingPrice = '';
+              this.new_stock = '';
+              this.new_image = '';
+            } else {
+              this.apiError = response.message || 'Gagal simpan data';
+            }
+
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.loading = false;
+            this.apiError = 'Gagal menyimpan produk';
+            this.cdr.markForCheck();
+          },
+        });
     }
   }
 
-  constructor(private product: Product) {}
+  constructor(
+    private product: Product,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit() {}
 }
