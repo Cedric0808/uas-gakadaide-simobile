@@ -1,125 +1,185 @@
 import { Injectable } from '@angular/core';
 import { Product } from './product';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface TransactionItem {
+  id: number;
+  name: string;
+  category: string;
+  sellingPrice: number;
+  quantity: number;
+}
+
+export interface TransactionData {
+  id: number;
+  date: string;
+  total: number;
+  items: TransactionItem[];
+}
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class Transaction {
-    transactions: any[] = [];
+  transactions: TransactionData[] = [];
 
-    products: any[] = [];
+  products: any[] = [];
 
-    constructor(private product: Product) {
-        this.products = this.product.products;
+  constructor(private http: HttpClient) {}
+
+  transactionList(): Observable<any> {
+    return this.http.get(
+      'https://ubaya.fun/hybrid/160424023/simobile/transactions.php',
+    );
+  }
+
+  transactionDetail(id: number): Observable<any> {
+    return this.http.get(
+      'https://ubaya.fun/hybrid/160424023/simobile/transaction_detail.php?id=' +
+        id,
+    );
+  }
+
+  convertTransaction(data: any): TransactionData {
+    const items: TransactionItem[] = [];
+
+    for (let i in data.items) {
+      items.push({
+        id: Number(data.items[i].id),
+        name: data.items[i].name,
+        category: data.items[i].category,
+        sellingPrice: Number(data.items[i].sellingPrice),
+        quantity: Number(data.items[i].quantity),
+      });
     }
 
-    addTransaction(cartItems: any[], quantityPurchased: number[], total: number) {
-        var transactionItems: any[] = [];
+    const currentDate = new Date(data.date + 'T00:00:00');
+    const d = currentDate.getDate();
+    const m = currentDate.getMonth() + 1;
+    const y = currentDate.getFullYear();
 
-        for (var i in cartItems) {
-            transactionItems.push({
-                id: cartItems[i].id,
-                name: cartItems[i].name,
-                category: cartItems[i].category,
-                sellingPrice: cartItems[i].sellingPrice,
-                quantity: quantityPurchased[i]
-            });
-        }
+    return {
+      id: Number(data.id),
+      date: d + '-' + m + '-' + y,
+      total: Number(data.total),
+      items: items,
+    };
+  }
 
-        const currentDate = new Date();
+  setTransactions(data: any[]) {
+    this.transactions = [];
 
-        const d = currentDate.getDate();
-        const m = currentDate.getMonth() + 1;
-        const y = currentDate.getFullYear();
+    for (let i in data) {
+      this.transactions.push(this.convertTransaction(data[i]));
+    }
+  }
 
-        var transactionDate: string = d + '-' + m + '-' + y;
+  addTransaction(cartItems: any[], quantityPurchased: number[], total: number) {
+    var transactionItems: any[] = [];
 
-        this.transactions.push({
-            id: this.transactions.length + 1,
-            date: transactionDate,
-            items: transactionItems,
-            total: total,
-        });
+    for (var i in cartItems) {
+      transactionItems.push({
+        id: cartItems[i].id,
+        name: cartItems[i].name,
+        category: cartItems[i].category,
+        sellingPrice: cartItems[i].sellingPrice,
+        quantity: quantityPurchased[i],
+      });
     }
 
-    getTransactionById(id: any): any {
-        for (var i in this.transactions) {
-            if (this.transactions[i].id == id) {
-                return this.transactions[i];
-            }
-        }
+    const currentDate = new Date();
 
-        return null;
+    const d = currentDate.getDate();
+    const m = currentDate.getMonth() + 1;
+    const y = currentDate.getFullYear();
+
+    var transactionDate: string = d + '-' + m + '-' + y;
+
+    this.transactions.push({
+      id: this.transactions.length + 1,
+      date: transactionDate,
+      items: transactionItems,
+      total: total,
+    });
+  }
+
+  getTransactionById(id: any): any {
+    for (var i in this.transactions) {
+      if (this.transactions[i].id == id) {
+        return this.transactions[i];
+      }
     }
 
-    getTodayTransactionCount(): number {
-        const currentDate = new Date();
+    return null;
+  }
 
-        const d = currentDate.getDate();
-        const m = currentDate.getMonth() + 1;
-        const y = currentDate.getFullYear();
+  getTodayTransactionCount(): number {
+    const currentDate = new Date();
 
-        var today: string = d + '-' + m + '-' + y;
+    const d = currentDate.getDate();
+    const m = currentDate.getMonth() + 1;
+    const y = currentDate.getFullYear();
 
-        var total: number = 0;
+    var today: string = d + '-' + m + '-' + y;
 
-        for (var i in this.transactions) {
-            if (this.transactions[i].date == today) {
-                total++;
-            }
-        }
+    var total: number = 0;
 
-        return total;
+    for (var i in this.transactions) {
+      if (this.transactions[i].date == today) {
+        total++;
+      }
     }
 
-    getTodayRevenue(): number {
-        const currentDate = new Date();
+    return total;
+  }
 
-        const d = currentDate.getDate();
-        const m = currentDate.getMonth() + 1;
-        const y = currentDate.getFullYear();
+  getTodayRevenue(): number {
+    const currentDate = new Date();
 
-        var today: string = d + '-' + m + '-' + y;
+    const d = currentDate.getDate();
+    const m = currentDate.getMonth() + 1;
+    const y = currentDate.getFullYear();
 
-        var total: number = 0;
+    var today: string = d + '-' + m + '-' + y;
 
-        for (var i in this.transactions) {
-            if (this.transactions[i].date == today) {
-                total += this.transactions[i].total;
-            }
-        }
+    var total: number = 0;
 
-        return total;
+    for (var i in this.transactions) {
+      if (this.transactions[i].date == today) {
+        total += this.transactions[i].total;
+      }
     }
 
-    getBestSellingProduct(): string {
-        if (this.transactions.length == 0) {
-            return 'Belum ada';
-        }
+    return total;
+  }
 
-        var bestProduct: string = 'Belum ada';
-        var highestCount: number = 0;
-
-        for (var i in this.products) {
-            var count: number = 0;
-
-            for (var j in this.transactions) {
-                for (var k in this.transactions[j].items) {
-                    if (this.transactions[j].items[k].id == this.products[i].id) {
-                        count += this.transactions[j].items[k].quantity;
-                    }
-                }
-            }
-
-            if (count > highestCount) {
-                highestCount = count;
-
-                bestProduct = this.products[i].name;
-            }
-        }
-
-        return bestProduct + " (" + highestCount + " barang)";
+  getBestSellingProduct(): string {
+    if (this.transactions.length == 0) {
+      return 'Belum ada';
     }
 
+    var bestProduct: string = 'Belum ada';
+    var highestCount: number = 0;
 
+    for (var i in this.products) {
+      var count: number = 0;
+
+      for (var j in this.transactions) {
+        for (var k in this.transactions[j].items) {
+          if (this.transactions[j].items[k].id == this.products[i].id) {
+            count += this.transactions[j].items[k].quantity;
+          }
+        }
+      }
+
+      if (count > highestCount) {
+        highestCount = count;
+
+        bestProduct = this.products[i].name;
+      }
+    }
+
+    return bestProduct + ' (' + highestCount + ' barang)';
+  }
 }

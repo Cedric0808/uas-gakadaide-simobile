@@ -8,33 +8,37 @@
   </ion-toolbar>
 </ion-header>
 
-
 <ion-content [fullscreen]="true">
+  <ion-item *ngIf="loading">
+    <ion-spinner slot="start"></ion-spinner>
+    <ion-label>Memuat detail transaksi...</ion-label>
+  </ion-item>
+
+  <ion-item *ngIf="apiError != ''">
+    <ion-label color="danger"> {{ apiError }} </ion-label>
+  </ion-item>
+
   <ion-list *ngIf="detailTransaction">
     <ion-item>
       <ion-label>
         <h1>Transaksi #{{ detailTransaction.id }}</h1>
-
         <p>Tanggal: {{ detailTransaction.date }}</p>
-
       </ion-label>
     </ion-item>
 
     <ion-item *ngFor="let item of detailTransaction.items">
       <ion-label>
         <h2>{{ item.name }}</h2>
-
         <p>Kategori: {{ item.category }}</p>
         <p>Harga: Rp {{ item.sellingPrice }}</p>
         <p>Jumlah: {{ item.quantity }}</p>
       </ion-label>
     </ion-item>
+
     <ion-item>
       <ion-label>
         <h2>Total: Rp {{ detailTransaction.total }}</h2>
       </ion-label>
     </ion-item>
-
   </ion-list>
-
 </ion-content>
