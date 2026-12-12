@@ -9,23 +9,25 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-item>
+    <ion-button (click)="refreshData()" [disabled]="loading">
+      Refresh
+    </ion-button>
+  </ion-item>
+
   <ion-item *ngIf="loading">
     <ion-spinner slot="start"></ion-spinner>
-    <ion-label>Memuat data produk...</ion-label>
+    <ion-label>Memuat data Dashboard...</ion-label>
   </ion-item>
 
   <ion-item *ngIf="error != ''">
     <ion-label color="danger"> {{ error }} </ion-label>
   </ion-item>
-  
-  <ion-item>
-    <ion-button expand="block" (click)="refreshData()"> Refresh </ion-button>
-  </ion-item>
-  <div id="dashboardAnimation">
+
+  <ng-container *ngIf="!loading && error == ''">
     <ion-item>
       <ion-label>
         <p>Jumlah Produk</p>
-
         <h1>{{ productCount }}</h1>
       </ion-label>
     </ion-item>
@@ -33,7 +35,6 @@
     <ion-item>
       <ion-label>
         <p>Total Transaksi Hari Ini</p>
-
         <h1>{{ transactionCount }}</h1>
       </ion-label>
     </ion-item>
@@ -41,7 +42,6 @@
     <ion-item>
       <ion-label>
         <p>Total Pendapatan Hari Ini</p>
-
         <h1>Rp {{ todayRevenue }}</h1>
       </ion-label>
     </ion-item>
@@ -49,9 +49,8 @@
     <ion-item>
       <ion-label>
         <p>Produk Terlaris</p>
-
         <h2>{{ bestSellingProduct }}</h2>
       </ion-label>
     </ion-item>
-  </div>
+  </ng-container>
 </ion-content>

@@ -180,29 +180,45 @@ export class Transaction {
   }
 
   getBestSellingProduct(): string {
-    if (this.transactions.length == 0) {
-      return 'Belum ada';
+    var soldProducts: any[] = [];
+
+    for (var i in this.transactions) {
+      for (var j in this.transactions[i].items) {
+        var item = this.transactions[i].items[j];
+
+        var found: boolean = false;
+
+        for (var k in soldProducts) {
+          if (soldProducts[k].id == item.id) {
+            soldProducts[k].quantity += item.quantity;
+
+            found = true;
+            break;
+          }
+        }
+
+        if (!found) {
+          soldProducts.push({
+            id: item.id,
+            name: item.name,
+            quantity: item.quantity,
+          });
+        }
+      }
     }
 
     var bestProduct: string = 'Belum ada';
     var highestCount: number = 0;
 
-    for (var i in this.products) {
-      var count: number = 0;
-
-      for (var j in this.transactions) {
-        for (var k in this.transactions[j].items) {
-          if (this.transactions[j].items[k].id == this.products[i].id) {
-            count += this.transactions[j].items[k].quantity;
-          }
-        }
+    for (var i in soldProducts) {
+      if (soldProducts[i].quantity > highestCount) {
+        highestCount = soldProducts[i].quantity;
+        bestProduct = soldProducts[i].name;
       }
+    }
 
-      if (count > highestCount) {
-        highestCount = count;
-
-        bestProduct = this.products[i].name;
-      }
+    if (highestCount == 0) {
+      return 'Belum ada';
     }
 
     return bestProduct + ' (' + highestCount + ' barang)';

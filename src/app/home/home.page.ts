@@ -29,11 +29,9 @@ export class HomePage {
   bestSellingProduct: string = 'Belum ada';
 
   refreshData() {
-    this.transactionCount = this.transaction.getTodayTransactionCount();
-
-    this.todayRevenue = this.transaction.getTodayRevenue();
-
-    this.bestSellingProduct = this.transaction.getBestSellingProduct();
+    if (this.loading) {
+      return;
+    }
 
     this.loading = true;
     this.error = '';
@@ -43,8 +41,25 @@ export class HomePage {
         this.product.setProducts(data);
         this.productCount = this.product.getProductCount();
 
-        this.loading = false;
-        this.cdr.markForCheck();
+        this.transaction.transactionList().subscribe({
+          next: (data) => {
+            this.transaction.setTransactions(data);
+
+            this.transactionCount = this.transaction.getTodayTransactionCount();
+
+            this.todayRevenue = this.transaction.getTodayRevenue();
+
+            this.bestSellingProduct = this.transaction.getBestSellingProduct();
+
+            this.loading = false;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.error = 'Gagal mengambil data transaksi';
+            this.loading = false;
+            this.cdr.markForCheck();
+          },
+        });
       },
       error: () => {
         this.error = 'Gagal mengambil data produk';
@@ -54,7 +69,7 @@ export class HomePage {
     });
   }
 
-  ngOnInit() {
+  ionViewWillEnter() {
     this.refreshData();
   }
 
