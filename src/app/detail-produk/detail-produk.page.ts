@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Product } from '../product';
 import { Cart } from '../cart';
@@ -17,25 +17,65 @@ export class DetailProdukPage implements OnInit {
 
   message: string = '';
 
-  quantityPurchased: string = "";
+  quantityPurchased: string = '';
 
-  error: string = "";
+  error: string = '';
 
   numberPattern = /^[0-9]+$/;
+
+  loading: boolean = false;
+  apiError: string = '';
 
   constructor(
     private route: ActivatedRoute,
     private product: Product,
     private cart: Cart,
     private animationCtrl: AnimationController,
-  ) { }
-
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit() {
     this.route.params.subscribe((params) => {
       this.id = params['id'];
 
-      this.detailProduct = this.product.getProductById(this.id);
+      this.loading = true;
+      this.apiError = '';
+      this.detailProduct = null;
+
+      this.product.productDetail(this.id).subscribe({
+        next: (data) => {
+          if (data == null) {
+            this.apiError = 'Produk tidak ditemukan';
+          } else {
+            data.id = Number(data.id);
+            data.purchasePrice = Number(data.purchasePrice);
+            data.sellingPrice = Number(data.sellingPrice);
+            data.stock = Number(data.stock);
+
+            if (this.product.getProductById(this.id) == null) {
+              this.product.products.push(data);
+            } else {
+              this.product.updateProduct(
+                data.id,
+                data.name,
+                data.category,
+                data.purchasePrice,
+                data.sellingPrice,
+                data.stock,
+                data.image,
+              );
+            }
+            this.detailProduct = this.product.getProductById(this.id);
+          }
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.apiError = 'Gagal mengambil detail produk';
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+      });
     });
   }
 
@@ -48,18 +88,19 @@ export class DetailProdukPage implements OnInit {
   }
 
   addToCart() {
-    this.checkQuantity()
-    if (this.error == "") {
-      var success = this.cart.addToCart(this.detailProduct, Number(this.quantityPurchased));
+    this.checkQuantity();
+    if (this.error == '') {
+      var success = this.cart.addToCart(
+        this.detailProduct,
+        Number(this.quantityPurchased),
+      );
       if (success) {
         this.message = 'Produk berhasil ditambahkan ke keranjang';
         this.animateCart();
-      }
-      else {
+      } else {
         this.error = 'Stock produk tidak cukup';
         this.message = '';
       }
-
     }
   }
 

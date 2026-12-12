@@ -17,6 +17,12 @@ export class Product {
     );
   }
 
+  productDetail(id: number): Observable<any> {
+    return this.http.get(
+      'https://ubaya.fun/hybrid/160424023/simobile/product_detail.php?id=' + id,
+    );
+  }
+
   setProducts(data: any[]) {
     this.products.length = 0;
 
