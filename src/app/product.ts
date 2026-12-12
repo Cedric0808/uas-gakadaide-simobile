@@ -146,4 +146,22 @@ export class Product {
       { headers },
     );
   }
+
+  deleteProduct(id: number) {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+
+    const body = new URLSearchParams();
+
+    body.set('id', id.toString());
+
+    const urlEncodedData = body.toString();
+
+    return this.http.post(
+      'https://ubaya.fun/hybrid/160424023/simobile/delete_product.php',
+      urlEncodedData,
+      { headers },
+    );
+  }
 }

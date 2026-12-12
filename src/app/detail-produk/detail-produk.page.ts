@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../product';
 import { Cart } from '../cart';
 import { AnimationController } from '@ionic/angular';
@@ -32,6 +32,7 @@ export class DetailProdukPage implements OnInit {
     private cart: Cart,
     private animationCtrl: AnimationController,
     private cdr: ChangeDetectorRef,
+    private router: Router,
   ) {}
 
   ngOnInit() {
@@ -78,6 +79,60 @@ export class DetailProdukPage implements OnInit {
       error: () => {
         this.apiError = 'Gagal mengambil detail produk';
         this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  deleteProduct(id: number) {
+    if (this.loading || this.detailProduct == null) {
+      return;
+    }
+
+    if (
+      !confirm(
+        'Apakah Anda yakin ingin menghapus produk ini? ' +
+          'Produk ini juga akan dikeluarkan dari keranjang jika ada.',
+      )
+    ) {
+      return;
+    }
+
+    this.loading = true;
+    this.apiError = '';
+
+    this.product.deleteProduct(id).subscribe({
+      next: (response: any) => {
+        this.loading = false;
+
+        if (response.result === 'success') {
+          for (let i = this.cart.cartItems.length - 1; i >= 0; i--) {
+            if (this.cart.cartItems[i].id == id) {
+              this.cart.cartItems.splice(i, 1);
+              this.cart.quantityPurchased.splice(i, 1);
+            }
+          }
+
+          for (let i = this.product.products.length - 1; i >= 0; i--) {
+            if (this.product.products[i].id == id) {
+              this.product.products.splice(i, 1);
+            }
+          }
+
+          this.detailProduct = null;
+
+          alert('Produk berhasil dihapus');
+
+          this.router.navigate(['/produk']);
+        } else {
+          this.apiError = response.message || 'Gagal menghapus data';
+        }
+
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.loading = false;
+        this.apiError = 'Gagal menghapus produk';
         this.cdr.markForCheck();
       },
     });

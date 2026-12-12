@@ -11,7 +11,7 @@
 <ion-content [fullscreen]="true">
   <ion-item *ngIf="loading">
     <ion-spinner slot="start"></ion-spinner>
-    <ion-label>Memuat detail produk...</ion-label>
+    <ion-label>Memproses data produk...</ion-label>
   </ion-item>
 
   <ion-item *ngIf="apiError != ''">
@@ -19,8 +19,22 @@
   </ion-item>
 
   <ion-item *ngIf="detailProduct">
-    <ion-button expand="block" routerLink="/edit-produk/{{detailProduct.id}}">
+    <ion-button
+      expand="block"
+      routerLink="/edit-produk/{{detailProduct.id}}"
+      [disabled]="loading"
+    >
       Edit Produk
+    </ion-button>
+
+    <ion-button
+      expand="block"
+      color="danger"
+      (click)="deleteProduct(detailProduct.id)"
+      [disabled]="loading"
+    >
+      <ion-icon name="trash-outline" slot="start"></ion-icon>
+      Hapus Produk
     </ion-button>
   </ion-item>
 
@@ -28,6 +42,7 @@
     <ion-item>
       <ion-img class="product-image" [src]="getProductImage()"> </ion-img>
     </ion-item>
+
     <ion-item>
       <ion-label>
         <h1>{{ detailProduct.name }}</h1>
@@ -67,7 +82,7 @@
     <ion-item>
       <ion-button
         expand="block"
-        [disabled]="detailProduct.stock == 0"
+        [disabled]="detailProduct.stock == 0 || loading"
         (click)="addToCart()"
       >
         <ion-icon id="cartAnimation" name="cart" slot="start"> </ion-icon>
@@ -80,7 +95,7 @@
     </ion-item>
   </ion-list>
 
-  <ion-button expand="block" routerLink="/keranjang">
+  <ion-button expand="block" routerLink="/keranjang" [disabled]="loading">
     Lihat Keranjang
   </ion-button>
 </ion-content>
