@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Product } from '../product';
 
 @Component({
@@ -12,10 +12,32 @@ export class ProdukPage implements OnInit {
 
   searchText: string = '';
 
-  constructor(private product: Product) {}
+  loading: boolean = false;
+  error: string = '';
+
+  constructor(
+    private product: Product,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit() {
-    this.products = this.product.products;
+    this.loading = true;
+    this.error = '';
+
+    this.product.productList().subscribe({
+      next: (data) => {
+        this.product.setProducts(data);
+        this.products = this.product.products;
+
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.error = 'Gagal mengambil data produk';
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   isProductMatch(productName: string): boolean {

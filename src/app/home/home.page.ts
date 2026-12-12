@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { Product } from '../product';
 import { Transaction } from '../transaction';
 import { AnimationController } from '@ionic/angular';
@@ -10,29 +10,52 @@ import { AnimationController } from '@ionic/angular';
   standalone: false,
 })
 export class HomePage {
+  loading: boolean = false;
+  error: string = '';
+
   constructor(
     private product: Product,
     private transaction: Transaction,
     private animationCtrl: AnimationController,
-  ) { }
+    private cdr: ChangeDetectorRef,
+  ) {}
 
-  productCount: Number = 0
+  productCount: Number = 0;
 
-  transactionCount: Number = 0
+  transactionCount: Number = 0;
 
   todayRevenue: Number = 0;
 
-  bestSellingProduct: string = "Belum ada"
+  bestSellingProduct: string = 'Belum ada';
 
   refreshData() {
-    this.productCount = this.product.getProductCount();
     this.transactionCount = this.transaction.getTodayTransactionCount();
+
     this.todayRevenue = this.transaction.getTodayRevenue();
+
     this.bestSellingProduct = this.transaction.getBestSellingProduct();
+
+    this.loading = true;
+    this.error = '';
+
+    this.product.productList().subscribe({
+      next: (data) => {
+        this.product.setProducts(data);
+        this.productCount = this.product.getProductCount();
+
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.error = 'Gagal mengambil data produk';
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   ngOnInit() {
-    this.refreshData()
+    this.refreshData();
   }
 
   fadeInDashboard() {
@@ -68,5 +91,4 @@ export class HomePage {
   ionViewDidEnter() {
     this.fadeInDashboard();
   }
-
 }
