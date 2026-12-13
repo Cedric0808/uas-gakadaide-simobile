@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Product } from '../product';
+import { Dexieservice } from '../dexieservice';
 
 @Component({
   selector: 'app-produk',
@@ -18,18 +19,26 @@ export class ProdukPage implements OnInit {
   constructor(
     private product: Product,
     private cdr: ChangeDetectorRef,
-  ) {}
+    private dex: Dexieservice,
+  ) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   ionViewWillEnter() {
     this.loading = true;
     this.error = '';
 
     this.product.productList().subscribe({
-      next: (data) => {
+      next: async (data) => {
         this.product.setProducts(data);
         this.products = this.product.products;
+
+        try {
+          await this.dex.saveProducts(this.products);
+        } catch (error) {
+          this.error =
+            'Data produk berhasil dimuat, tetapi gagal disimpan ke cache';
+        }
 
         this.loading = false;
         this.cdr.markForCheck();
@@ -41,6 +50,8 @@ export class ProdukPage implements OnInit {
       },
     });
   }
+
+
 
   isProductMatch(productName: string): boolean {
     if (this.searchText == '') {
