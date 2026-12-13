@@ -9,7 +9,24 @@ export class Product {
   products: any[] = [];
   private readonly http = inject(HttpClient);
 
-  constructor() {}
+  constructor() { }
+
+  uploadImage(p_name: string, p_base64: string) {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    const body = new URLSearchParams();
+    body.set('name', p_name.toString());
+    body.set('base64', p_base64.toString());
+    const urlEncodedData = body.toString();
+
+    return this.http.post(
+      'https://ubaya.fun/hybrid/160424023/simobile/upload_image.php',
+      urlEncodedData,
+      { headers },
+    );
+  }
+
 
   productList(): Observable<any> {
     return this.http.get(

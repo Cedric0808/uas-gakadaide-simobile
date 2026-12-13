@@ -107,7 +107,7 @@
     <ion-label color="danger">{{ apiError }}</ion-label>
   </ion-item>
 
-  <ion-button expand="block" (click)="submitProduct()" [disabled]="loading || capturing || imageType == 'Camera'">
+  <ion-button expand="block" (click)="submitProduct()" [disabled]="loading || capturing">
     Simpan Produk
   </ion-button>
 

@@ -146,52 +146,93 @@ export class TambahProdukPage implements OnInit {
   }
 
   submitProduct() {
-    if (this.capturing || this.imageType == 'Camera') {
+    if (this.loading || this.capturing) {
       return;
     }
 
     this.checkAll();
     this.apiError = '';
 
-    if (this.isFormValid() && !this.loading) {
-      this.loading = true;
+    if (!this.isFormValid()) {
+      return;
+    }
 
-      this.product
-        .addProduct(
-          this.new_name,
-          this.new_category,
-          Number(this.new_purchasePrice),
-          Number(this.new_sellingPrice),
-          Number(this.new_stock),
-          this.new_image,
-        )
-        .subscribe({
-          next: (response: any) => {
+    if (this.imageType == 'Camera' && this.base64 == '') {
+      this.apiError = 'Foto produk belum diambil';
+      return;
+    }
+
+    this.loading = true;
+
+    if (this.imageType == 'Camera') {
+      const photoName = 'produk_' + new Date().getTime();
+
+      this.product.uploadImage(photoName, this.base64).subscribe({
+        next: (response: any) => {
+          if (response.result === 'success' && response.url) {
+            this.saveProduct(response.url);
+          } else {
             this.loading = false;
-
-            if (response.result === 'success') {
-              alert('Produk berhasil disimpan');
-
-              this.new_name = '';
-              this.new_category = '';
-              this.new_purchasePrice = '';
-              this.new_sellingPrice = '';
-              this.new_stock = '';
-              this.new_image = '';
-            } else {
-              this.apiError = response.message || 'Gagal simpan data';
-            }
-
+            this.apiError =
+              response.error ||
+              'Gagal mengunggah foto produk';
             this.cdr.markForCheck();
-          },
-          error: () => {
-            this.loading = false;
-            this.apiError = 'Gagal menyimpan produk';
-            this.cdr.markForCheck();
-          },
-        });
+          }
+        },
+        error: () => {
+          this.loading = false;
+          this.apiError = 'Gagal mengunggah foto produk';
+          this.cdr.markForCheck();
+        },
+      });
+    } else {
+      this.saveProduct(this.new_image);
     }
   }
+
+  saveProduct(image: string) {
+    this.product
+      .addProduct(
+        this.new_name,
+        this.new_category,
+        Number(this.new_purchasePrice),
+        Number(this.new_sellingPrice),
+        Number(this.new_stock),
+        image,
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.loading = false;
+
+          if (response.result === 'success') {
+            alert('Produk berhasil disimpan');
+
+            this.new_name = '';
+            this.new_category = '';
+            this.new_purchasePrice = '';
+            this.new_sellingPrice = '';
+            this.new_stock = '';
+            this.new_image = '';
+
+            this.base64 = '';
+            this.cameraError = '';
+            this.imageType = 'URL';
+          } else {
+            this.apiError =
+              response.message || 'Gagal simpan data';
+          }
+
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.loading = false;
+          this.apiError = 'Gagal menyimpan produk';
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+
 
   constructor(
     private product: Product,
