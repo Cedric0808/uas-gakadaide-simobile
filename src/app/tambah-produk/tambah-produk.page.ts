@@ -1,5 +1,10 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Product } from '../product';
+import {
+  Camera,
+  CameraResultType,
+  CameraSource
+} from '@capacitor/camera';
 
 @Component({
   selector: 'app-tambah-produk',
@@ -28,6 +33,46 @@ export class TambahProdukPage implements OnInit {
 
   loading: boolean = false;
   apiError: string = '';
+
+  //image
+  imageType: string = 'URL';
+  base64: string = '';
+
+  capturing: boolean = false;
+  cameraError: string = '';
+
+  async captureImage() {
+    if (this.loading || this.capturing) {
+      return;
+    }
+
+    this.capturing = true;
+    this.cameraError = '';
+
+    try {
+      const image = await Camera.getPhoto({
+        quality: 50,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera,
+      });
+
+      if (image.base64String) {
+        const base64Image =
+          'data:image/' + image.format +
+          ';base64,' + image.base64String;
+
+        this.base64 = base64Image;
+      } else {
+        this.cameraError = 'Foto tidak berhasil diambil';
+      }
+    } catch {
+      this.cameraError =
+        'Gagal mengambil foto. Periksa izin akses kamera atau coba kembali.';
+    }
+
+    this.capturing = false;
+    this.cdr.markForCheck();
+  }
 
   checkName() {
     if (this.new_name == '') {
@@ -101,6 +146,10 @@ export class TambahProdukPage implements OnInit {
   }
 
   submitProduct() {
+    if (this.capturing || this.imageType == 'Camera') {
+      return;
+    }
+
     this.checkAll();
     this.apiError = '';
 
@@ -147,7 +196,7 @@ export class TambahProdukPage implements OnInit {
   constructor(
     private product: Product,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 }
