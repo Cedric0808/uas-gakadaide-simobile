@@ -1,26 +1,62 @@
-import { Service } from '@angular/core';
+import { Injectable } from '@angular/core';
 
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class Cart {
     cartItems: any[] = [];
     quantityPurchased: number[] = [];
 
+    constructor() {
+        const storedValue = localStorage.getItem('simobile_cart');
+
+        const data = storedValue ? JSON.parse(storedValue) : null;
+
+        if (data != null) {
+            this.cartItems = data.cartItems;
+            this.quantityPurchased = data.quantityPurchased;
+        }
+    }
+
+    saveCart() {
+        if (this.cartItems.length == 0) {
+            localStorage.removeItem('simobile_cart');
+        } else {
+            const data = {
+                cartItems: this.cartItems,
+                quantityPurchased: this.quantityPurchased,
+            };
+
+            localStorage.setItem('simobile_cart', JSON.stringify(data));
+        }
+    }
+
     addToCart(product: any, quantity: number): boolean {
-        for (let i = 0; i < this.cartItems.length; i++) {
+        if (quantity <= 0 || quantity > product.stock) {
+            return false;
+        }
+
+        var found: boolean = false;
+
+        for (var i in this.cartItems) {
             if (this.cartItems[i].id == product.id) {
-                if (this.quantityPurchased[i] + quantity <= product.stock) {
-                    this.quantityPurchased[i] += quantity;
-                    return true;
+                if (this.quantityPurchased[i] + quantity > product.stock) {
+                    return false;
                 }
-                return false;
+
+                this.quantityPurchased[i] += quantity;
+                found = true;
             }
         }
-        if (quantity <= product.stock) {
+
+        if (!found) {
             this.cartItems.push(product);
             this.quantityPurchased.push(quantity);
-            return true;
         }
-        return false;
+
+        this.saveCart();
+
+        return true;
     }
 
     getTotal(): number {
@@ -40,6 +76,8 @@ export class Cart {
         while (this.quantityPurchased.length > 0) {
             this.quantityPurchased.pop()
         }
+        
+        localStorage.removeItem('simobile_cart');
     }
 
 }

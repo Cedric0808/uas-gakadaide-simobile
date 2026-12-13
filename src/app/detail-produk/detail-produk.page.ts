@@ -113,6 +113,8 @@ export class DetailProdukPage implements OnInit {
             }
           }
 
+          this.cart.saveCart();
+
           for (let i = this.product.products.length - 1; i >= 0; i--) {
             if (this.product.products[i].id == id) {
               this.product.products.splice(i, 1);
