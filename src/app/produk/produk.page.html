@@ -13,7 +13,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" *ngIf="loggedIn">
   <ion-item *ngIf="loading">
     <ion-spinner slot="start"></ion-spinner>
     <ion-label>Memuat dan menyinkronkan data produk...</ion-label>
@@ -62,4 +62,12 @@
       </ion-label>
     </ion-item>
   </ion-list>
+</ion-content>
+
+<ion-content [fullscreen]="true" *ngIf="!loggedIn">
+  <ion-item>
+    <ion-label class="ion-text-wrap">
+      Harap login terlebih dahulu.
+    </ion-label>
+  </ion-item>
 </ion-content>

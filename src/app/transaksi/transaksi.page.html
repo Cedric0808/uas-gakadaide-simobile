@@ -8,7 +8,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" *ngIf="loggedIn">
   <ion-item *ngIf="loading">
     <ion-spinner slot="start"></ion-spinner>
     <ion-label>Memuat data transaksi...</ion-label>
@@ -31,9 +31,18 @@
     >
       <ion-label>
         <h2>Transaksi #{{ transaction.id }}</h2>
+        <h3> {{ transaction.cabang  }}</h3>
         <p>Tanggal: {{ transaction.date }}</p>
         <p>Total: Rp {{ transaction.total }}</p>
       </ion-label>
     </ion-item>
   </ion-list>
+</ion-content>
+
+<ion-content [fullscreen]="true" *ngIf="!loggedIn">
+  <ion-item>
+    <ion-label class="ion-text-wrap">
+      Harap login terlebih dahulu.
+    </ion-label>
+  </ion-item>
 </ion-content>

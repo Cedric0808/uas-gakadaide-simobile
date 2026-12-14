@@ -12,6 +12,8 @@ export class TransaksiPage implements OnInit {
   loading: boolean = false;
   apiError: string = '';
 
+  loggedIn: boolean = false
+
   constructor(
     private transaction: Transaction,
     private cdr: ChangeDetectorRef,
@@ -19,7 +21,9 @@ export class TransaksiPage implements OnInit {
 
   ngOnInit() {}
 
-  ionViewWillEnter() {
+  ionViewWillEnter() {    
+    this.loggedIn = localStorage.getItem("app_fullname") ? true : false;
+    this.cdr.markForCheck()
     this.refreshData();
   }
 

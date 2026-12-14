@@ -24,13 +24,15 @@ export class ProdukPage implements OnInit, OnDestroy {
 
   backOnline: boolean = false;
 
+  loggedIn: boolean = false
+
   constructor(
     private product: Product,
     private cdr: ChangeDetectorRef,
     private dex: Dexieservice,
   ) { }
 
-  ngOnInit() { }
+  ngOnInit() {  }
 
   ngOnDestroy() {
     this.timerSubscription?.unsubscribe();
@@ -81,7 +83,9 @@ export class ProdukPage implements OnInit, OnDestroy {
     });
   }
 
-  ionViewWillEnter() {
+  ionViewWillEnter() {    
+    this.loggedIn = localStorage.getItem("app_fullname") ? true : false;
+    this.cdr.markForCheck()
     this.loadProducts();
     this.startTimer();
   }

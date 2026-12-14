@@ -8,7 +8,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" *ngIf="fullname">
   <ion-item>
     <ion-button (click)="refreshData()" [disabled]="loading">
       Refresh
@@ -54,3 +54,16 @@
     </ion-item>
   </ng-container>
 </ion-content>
+
+<ion-content class="ion-padding" *ngIf="!fullname">
+  <ion-card>
+    <ion-item>
+      <ion-input [(ngModel)]="username" label="Username" labelPlacement="floating" />
+    </ion-item>
+    <ion-item>
+      <ion-input [(ngModel)]="password" type="password" label="Password" labelPlacement="floating" />
+    </ion-item>
+    <ion-button expand="block" (click)="login()">Login</ion-button>
+  </ion-card>
+</ion-content>
+

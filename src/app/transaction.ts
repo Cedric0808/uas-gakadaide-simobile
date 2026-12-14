@@ -15,6 +15,7 @@ export interface TransactionData {
   id: number;
   date: string;
   total: number;
+  cabang: string;
   items: TransactionItem[];
 }
 
@@ -62,6 +63,7 @@ export class Transaction {
     return {
       id: Number(data.id),
       date: d + '-' + m + '-' + y,
+      cabang: data.nama_cabang,
       total: Number(data.total),
       items: items,
     };
@@ -84,6 +86,7 @@ export class Transaction {
 
     body.set('count', cartItems.length.toString());
     body.set('total', total.toString());
+    body.set('id_toko', localStorage.getItem('app_id_toko') ?? '1');
 
     for (let i = 0; i < cartItems.length; i++) {
       body.set('id' + i, cartItems[i].id.toString());
@@ -124,6 +127,7 @@ export class Transaction {
     this.transactions.push({
       id: this.transactions.length + 1,
       date: transactionDate,
+      cabang: localStorage.getItem('app_nama_cabang')?? "SIMobile",
       items: transactionItems,
       total: total,
     });
