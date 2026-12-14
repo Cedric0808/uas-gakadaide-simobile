@@ -16,6 +16,8 @@ export class ProdukPage implements OnInit {
   loading: boolean = false;
   error: string = '';
 
+  usingCache: boolean = false;
+
   constructor(
     private product: Product,
     private cdr: ChangeDetectorRef,
@@ -24,9 +26,42 @@ export class ProdukPage implements OnInit {
 
   ngOnInit() { }
 
+  async loadCachedProducts() {
+    try {
+      const cachedProducts = await this.dex.getCachedProducts();
+
+      if (cachedProducts != null) {
+        this.product.setProducts(cachedProducts);
+        this.products = this.product.products;
+
+        this.usingCache = true;
+        this.error = '';
+      } else {
+        this.product.setProducts([]);
+        this.products = this.product.products;
+
+        this.usingCache = false;
+        this.error = 'Tidak ada data produk yang tersimpan';
+      }
+    } catch (error) {
+      this.usingCache = false;
+      this.error = 'Gagal membaca data produk dari IndexedDB';
+    }
+
+    this.loading = false;
+    this.cdr.markForCheck();
+  }
+
+
+
   ionViewWillEnter() {
+    if (this.loading) {
+      return;
+    }
+
     this.loading = true;
     this.error = '';
+    this.usingCache = false;
 
     this.product.productList().subscribe({
       next: async (data) => {
@@ -43,15 +78,11 @@ export class ProdukPage implements OnInit {
         this.loading = false;
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.error = 'Gagal mengambil data produk';
-        this.loading = false;
-        this.cdr.markForCheck();
+      error: async () => {
+        await this.loadCachedProducts();
       },
     });
   }
-
-
 
   isProductMatch(productName: string): boolean {
     if (this.searchText == '') {
