@@ -1,6 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { Product } from '../product';
 import { Dexieservice } from '../dexieservice';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-produk',
@@ -8,7 +9,7 @@ import { Dexieservice } from '../dexieservice';
   styleUrls: ['./produk.page.scss'],
   standalone: false,
 })
-export class ProdukPage implements OnInit {
+export class ProdukPage implements OnInit, OnDestroy {
   products: any[] = [];
 
   searchText: string = '';
@@ -18,6 +19,11 @@ export class ProdukPage implements OnInit {
 
   usingCache: boolean = false;
 
+  timerSubscription: Subscription | undefined;
+  onlineTimerSubscription: Subscription | undefined;
+
+  backOnline: boolean = false;
+
   constructor(
     private product: Product,
     private cdr: ChangeDetectorRef,
@@ -25,6 +31,11 @@ export class ProdukPage implements OnInit {
   ) { }
 
   ngOnInit() { }
+
+  ngOnDestroy() {
+    this.timerSubscription?.unsubscribe();
+    this.onlineTimerSubscription?.unsubscribe();
+  }
 
   async loadCachedProducts() {
     try {
@@ -52,16 +63,41 @@ export class ProdukPage implements OnInit {
     this.cdr.markForCheck();
   }
 
+  startTimer() {
+    this.timerSubscription?.unsubscribe();
 
+    this.timerSubscription = interval(5000).subscribe(() => {
+      this.loadProducts();
+    });
+  }
+
+  startOnlineTimer() {
+    this.onlineTimerSubscription?.unsubscribe();
+
+    this.onlineTimerSubscription = interval(3000).subscribe(() => {
+      this.backOnline = false;
+      this.onlineTimerSubscription?.unsubscribe();
+      this.cdr.markForCheck();
+    });
+  }
 
   ionViewWillEnter() {
+    this.loadProducts();
+    this.startTimer();
+  }
+
+  ionViewWillLeave() {
+    this.timerSubscription?.unsubscribe();
+    this.onlineTimerSubscription?.unsubscribe();
+  }
+
+  loadProducts() {
     if (this.loading) {
       return;
     }
 
     this.loading = true;
     this.error = '';
-    this.usingCache = false;
 
     this.product.productList().subscribe({
       next: async (data) => {
@@ -76,8 +112,16 @@ export class ProdukPage implements OnInit {
         }
 
         this.loading = false;
+
+        if (this.usingCache) {
+          this.usingCache = false;
+          this.backOnline = true;
+          this.startOnlineTimer();
+        }
+
         this.cdr.markForCheck();
       },
+
       error: async () => {
         await this.loadCachedProducts();
       },
