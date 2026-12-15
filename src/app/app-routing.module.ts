@@ -109,6 +109,10 @@ const routes: Routes = [
         (m) => m.EditProdukPageModule,
       ),
   },
+  {
+    path: 'peta-cabang',
+    loadChildren: () => import('./peta-cabang/peta-cabang.module').then(m => m.PetaCabangPageModule)
+  },
 ];
 
 @NgModule({

@@ -1,0 +1,77 @@
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #2e7d32;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.splash-screen img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.splash-screen h1 {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 16px 0 4px;
+}
+
+.splash-screen p {
+  margin: 0 16px 24px;
+}
+
+.splash-screen ion-spinner {
+  color: white;
+}
+
+
+.offline-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: #f4f8f3;
+  color: #263328;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.offline-screen img {
+  width: 96px;
+  height: 96px;
+}
+
+.offline-screen h1 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 20px 0 8px;
+}
+
+.offline-screen p {
+  max-width: 340px;
+  margin: 0 0 20px;
+}
+
+.offline-screen ion-button {
+  width: 100%;
+  max-width: 320px;
+  --color: #ffffff;
+  --background: #2e7d32;
+}
+
+.offline-screen ion-button[fill="outline"] {
+  --color: #2e7d32;
+  --background: transparent;
+  --border-color: #2e7d32;
+}

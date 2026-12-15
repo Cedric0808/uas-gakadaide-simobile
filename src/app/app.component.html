@@ -9,6 +9,13 @@
     <ion-content class="ion-padding">
       <ion-list>
         <ion-menu-toggle>
+          <ion-item routerLink="/peta-cabang">
+            <ion-icon name="location" slot="start"></ion-icon>
+            <ion-label>Peta Cabang</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle>
           <ion-item routerLink="/pengaturan">
             <ion-icon name="settings" slot="start"></ion-icon>
             <ion-label>Pengaturan</ion-label>
@@ -50,4 +57,36 @@
       </ion-tab-button>
     </ion-tab-bar>
   </ion-tabs>
+
+  <div class="splash-screen" *ngIf="showSplash" role="status">
+    <img src="assets/icon/icon-192x192.png" alt="Logo SIMOBILE" />
+    <h1>SIMOBILE</h1>
+    <p>Manajemen Produk dan Transaksi</p>
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div
+    class="offline-screen"
+    *ngIf="showOfflineFallback && !showSplash"
+  >
+    <img src="assets/icon/icon-192x192.png" alt="Logo SIMOBILE" />
+  
+    <h1>Tidak Ada Koneksi Internet</h1>
+    <p>
+      SIMOBILE sedang dalam mode offline.
+      Anda dapat melihat daftar produk terakhir yang tersimpan.
+    </p>
+  
+    <ion-button expand="block" (click)="openCachedProducts()">
+      Lihat Produk Tersimpan
+    </ion-button>
+  
+    <ion-button expand="block" fill="outline" (click)="retryConnection()">
+      Coba Lagi
+    </ion-button>
+  
+    <ion-text color="danger" *ngIf="offlineMessage != ''">
+      {{ offlineMessage }}
+    </ion-text>
+  </div>
 </ion-app>
