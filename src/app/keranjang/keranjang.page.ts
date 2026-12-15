@@ -24,10 +24,18 @@ export class KeranjangPage implements OnInit {
     private product: Product,
     private transaction: Transaction,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   ngOnInit() {
+    this.cart = new Cart()
     this.refreshData();
+  }
+
+  ionViewWillEnter() {
+    this.message = '';
+    this.cart = new Cart()
+    this.refreshData()
+    this.cdr.markForCheck()
   }
 
   refreshData() {

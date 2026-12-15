@@ -42,6 +42,7 @@ export class DetailProdukPage implements OnInit {
   }
 
   ionViewWillEnter() {
+    this.cart = new Cart()
     this.loading = true;
     this.apiError = '';
     this.detailProduct = null;

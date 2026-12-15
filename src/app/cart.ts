@@ -8,7 +8,7 @@ export class Cart {
     quantityPurchased: number[] = [];
 
     constructor() {
-        const storedValue = localStorage.getItem('simobile_cart');
+        const storedValue = localStorage.getItem('simobile_cart_' + localStorage.getItem("app_id_toko"));
 
         const data = storedValue ? JSON.parse(storedValue) : null;
 
@@ -20,14 +20,14 @@ export class Cart {
 
     saveCart() {
         if (this.cartItems.length == 0) {
-            localStorage.removeItem('simobile_cart');
+            localStorage.removeItem('simobile_cart_' + localStorage.getItem("app_id_toko"));
         } else {
             const data = {
                 cartItems: this.cartItems,
                 quantityPurchased: this.quantityPurchased,
             };
 
-            localStorage.setItem('simobile_cart', JSON.stringify(data));
+            localStorage.setItem('simobile_cart_' + localStorage.getItem("app_id_toko"), JSON.stringify(data));
         }
     }
 
@@ -77,7 +77,7 @@ export class Cart {
             this.quantityPurchased.pop()
         }
         
-        localStorage.removeItem('simobile_cart');
+        localStorage.removeItem('simobile_cart_' + localStorage.getItem("app_id_toko"));
     }
 
 }
