@@ -36,7 +36,7 @@ https://github.com/Cedric0808/uas-gakadaide-simobile
 1. Clone repository:
 
    ```bash
-   git clone https://github.com/Cedric0808/gakadaide-simobile.git
+   git clone https://github.com/Cedric0808/uas-gakadaide-simobile.git
    ```
 
 2. Masuk ke folder proyek:
@@ -171,17 +171,3 @@ https://ubaya.fun/hybrid/160424023/simobile/
 | Checkout | POST | `checkout.php` |
 | Daftar lokasi cabang | GET | `get_locations.php` |
 | Login | POST | `login.php` |
-
-## Persyaratan Pengembangan Lanjutan
-
-Daftar berikut merangkum ketentuan tambahan dan statusnya berdasarkan implementasi saat ini:
-
-1. **Integrasi Web Service** — Produk dan transaksi sudah menggunakan API sebagai sumber data persisten. Service Angular tetap memiliki state/cache sementara untuk tampilan.
-2. **Nested JSON** — Detail transaksi sudah memiliki array `items` dan interface item TypeScript. Data pelanggan sebagai objek bersarang belum tersedia pada respons saat ini.
-3. **CRUD Produk via API** — Tambah, ubah, dan hapus produk mengirim permintaan ke endpoint server.
-4. **Local Storage** — Keranjang dan informasi sesi login disimpan secara lokal. Preferensi tema belum disimpan lintas sesi.
-5. **Camera Handling** — Pengambilan foto dan pesan ketika kamera gagal sudah tersedia; URL/path gambar dapat digunakan sebagai alternatif.
-6. **IndexedDB dan Sinkronisasi Offline** — Cache produk dan fallback pembacaan offline sudah tersedia. Pemutakhiran cache dilakukan dengan mengambil ulang data saat halaman Produk aktif; belum ada antrean sinkronisasi untuk perubahan offline.
-7. **PWA** — Service worker, manifest, splash screen, dan fallback offline tersedia. Path ikon manifest perlu diselaraskan dengan lokasi file ikon aktual dan diuji pada hasil build.
-8. **Peta Leaflet** — Marker dan popup informasi cabang tersedia. Pastikan API mengembalikan minimal dua lokasi cabang.
-
